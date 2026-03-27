@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 일상 센스 & 태도 테스트</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* 페이드 인 애니메이션 */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 커스텀 라디오 버튼 스타일 은닉 (버튼 디자인으로 대체) */
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // 질문 데이터 세트
+        const questions = [
+            {
+                id: 1,
+                text: "주말에 친구랑 만나기로 했는데, 막상 나가려니 살짝 귀찮아졌다. 내 행동은?",
+                options: [
+                    { text: "귀찮아도 약속은 약속! 제시간에 맞춰 준비하고 나간다.", type: "B" },
+                    { text: "'조금만 늦게 만날까?' 하고 슬쩍 물어본다.", type: "E" },
+                    { text: "일단 밍기적거리다가 조금 늦게 나간다.", type: "D" },
+                    { text: "마음을 다잡기 위해 좋아하는 노래를 틀거나 기분 전환부터 한다.", type: "C" }
+                ]
+            },
+            {
+                id: 2,
+                text: "집에서 뒹굴거리고 있는데, 가족이 '이것 좀 도와줄래?'라고 한다면?",
+                options: [
+                    { text: "'네~' 하고 바로 일어나서 도와준다.", type: "B" },
+                    { text: "'이것만 보고요!' 하고 하던 걸 마저 끝내고 간다.", type: "D" },
+                    { text: "'조금 이따가 하면 안 돼?' 하고 솔직하게 말해본다.", type: "E" },
+                    { text: "귀찮아도 나중에 좋은 소리 들으려고 센스 있게 후딱 해치운다.", type: "F" }
+                ]
+            },
+            {
+                id: 3,
+                text: "엘리베이터를 탔는데, 뒤에 누군가 뛰어오고 있다.",
+                options: [
+                    { text: "얼른 '열림' 버튼을 누르고 기다려준다.", type: "A" },
+                    { text: "보고도 가만히 있는다. (알아서 타겠지)", type: "D" },
+                    { text: "잡아줄까 고민하다가 타이밍을 놓쳐서 문이 닫힌다.", type: "A" },
+                    { text: "일단 내릴 준비를 하며 내 갈 길에 집중한다.", type: "E" }
+                ]
+            },
+            {
+                id: 4,
+                text: "반 단톡방이나 친구들 단톡방에서 공지가 올라왔을 때 나는?",
+                options: [
+                    { text: "'확인!' '고마워!' 등 리액션을 가장 먼저 남긴다.", type: "C" },
+                    { text: "남들이 대답하는 거 보고 나중에 슬쩍 남긴다.", type: "F" },
+                    { text: "읽고 속으로만 '알겠음' 하고 넘어간다 (읽씹).", type: "D" },
+                    { text: "이모티콘 하나 딱 보내고 만다.", type: "E" }
+                ]
+            },
+            {
+                id: 5,
+                text: "친구 물건을 실수로 떨어뜨렸다! 분위기가 살짝 어색해졌다.",
+                options: [
+                    { text: "'앗 미안해! 괜찮아?' 하고 바로 진심으로 사과한다.", type: "B" },
+                    { text: "당황해서 얼어붙었다가, 조심스럽게 주워준다.", type: "A" },
+                    { text: "'어머 미안~ 다시 닦으면 되겠다!' 하고 분위기를 푼다.", type: "C" },
+                    { text: "멋쩍게 웃으며 슬며시 제자리에 둔다.", type: "D" }
+                ]
+            },
+            {
+                id: 6,
+                text: "친구가 약속 시간에 15분째 늦고 있다.",
+                options: [
+                    { text: "'어디쯤이야? 천천히 와~' 하고 먼저 다정하게 연락해본다.", type: "A" },
+                    { text: "올 때까지 내 할 일(스마트폰 등) 하면서 크게 신경 안 쓴다.", type: "D" },
+                    { text: "'나 기다리고 있어! 언제 와?' 하고 솔직하게 재촉한다.", type: "E" },
+                    { text: "근처 재밌는 곳에 들어가서 구경하며 시간을 보낸다.", type: "C" }
+                ]
+            },
+            {
+                id: 7,
+                text: "편의점 문을 열고 나가는데, 내 뒤로 누군가 들어오려고 한다.",
+                options: [
+                    { text: "뒷사람이 잡을 때까지 문을 살짝 잡아준다.", type: "F" },
+                    { text: "별로 의식하지 못하고 그냥 휙 나간다.", type: "D" },
+                    { text: "잡아주려고 하다가 거리가 멀어서 그냥 간다.", type: "A" },
+                    { text: "뒷사람과 눈인사를 살짝 하고 지나간다.", type: "C" }
+                ]
+            },
+            {
+                id: 8,
+                text: "오늘 기분이 진짜 별로다. 그런데 친구가 나에게 말을 건다면?",
+                options: [
+                    { text: "기분은 별로지만, 최대한 티 내지 않고 평소처럼 대답한다.", type: "B" },
+                    { text: "'나 오늘 기분 안 좋으니까 나중에 말하자'고 솔직히 말한다.", type: "E" },
+                    { text: "대화 자체를 피하려고 이어폰을 끼거나 자리를 피한다.", type: "D" },
+                    { text: "내 기분을 먼저 얘기하면서 친구에게 위로받는다.", type: "C" }
+                ]
+            },
+            {
+                id: 9,
+                text: "누군가 나에게 작은 호의를 베풀었을 때 (지우개 빌려줌 등), 나의 반응은?",
+                options: [
+                    { text: "눈을 마주치며 밝고 크게 '고마워!'라고 한다.", type: "C" },
+                    { text: "쑥스러워서 작게 '고마워..' 하고 만다.", type: "A" },
+                    { text: "가벼운 미소나 고개 끄덕임으로 마음을 표현한다.", type: "D" },
+                    { text: "나도 다음에 꼭 도와줘야겠다고 마음먹는다.", type: "B" }
+                ]
+            },
+            {
+                id: 10,
+                text: "주말에 방 청소를 해야 하는데 너무 귀찮다.",
+                options: [
+                    { text: "'에잇, 빨리 하고 쉬자!' 하고 바로 해버린다.", type: "B" },
+                    { text: "'딱 10분만 쉬고...' 하다가 저녁 늦게 겨우 한다.", type: "D" },
+                    { text: "눈에 띄는 큰 쓰레기나 내 주변만 대충 치우고 끝낸다.", type: "E" },
+                    { text: "좋아하는 음악을 크게 틀어놓고 춤추듯 치운다.", type: "C" }
+                ]
+            },
+            {
+                id: 11,
+                text: "친구가 주말에 놀자고 하는데, 나는 진짜 집에서 쉬고 싶다.",
+                options: [
+                    { text: "'이번 주는 피곤해서 쉬고 싶어, 미안해! 다음 주 어때?'", type: "F" },
+                    { text: "'나 안 나가, 집에서 쉴래.' 하고 쿨하게 거절한다.", type: "E" },
+                    { text: "거절하기 미안해서 조금 망설이다가 결국 나간다.", type: "A" },
+                    { text: "'나 약속이 있을지도 몰라' 하고 상황을 좀 더 지켜본다.", type: "D" }
+                ]
+            },
+            {
+                id: 12,
+                text: "공공장소(버스, 도서관 등)에서 내 행동에 가장 가까운 것은?",
+                options: [
+                    { text: "다른 사람에게 방해될까 봐 조심, 또 조심한다.", type: "A" },
+                    { text: "남에게 피해 주지 않는 선에서 내 할 일에 집중한다.", type: "E" },
+                    { text: "주변 분위기를 빠르게 파악하고 적절하게 행동한다.", type: "F" },
+                    { text: "이어폰 꽂고 내 세상에 빠져 있는 편이다.", type: "D" }
+                ]
+            }
+        ];
+
+        // 결과 데이터 세트
+        const results = {
+            A: {
+                title: "조용한 배려형",
+                subtitle: "말없이 챙겨주는 따뜻한 난로 같은 사람 🧣",
+                good: "남을 불편하게 하지 않고 편안한 분위기를 만들어요. 마음속 깊은 곳에 타인을 향한 따뜻한 배려심이 자리 잡고 있네요.",
+                growth: "생각하고 있는 예쁜 마음들을 겉으로 조금만 더 표현해보면 어떨까요? 당신의 따뜻함이 더 크게 전달될 거예요.",
+                tips: [
+                    "고마운 일이 생기면 짧게라도 꼭 말로 표현하기",
+                    "아는 사람을 만나면 먼저 가볍게 눈인사 건네보기",
+                    "가끔은 내 의견도 상대방에게 부드럽고 솔직하게 말해보기"
+                ],
+                cheer: "당신의 조용한 다정함은 주변 사람들에게 큰 위로와 안정감을 준답니다. 지금 모습 그대로 충분히 멋져요!"
+            },
+            B: {
+                title: "책임감 실천형",
+                subtitle: "한다면 한다! 믿음직한 에이스 ⭐",
+                good: "약속을 소중히 여기고, 내 할 일을 묵묵히 해내는 모습이 아주 훌륭해요. 주변 사람들에게 '믿을 수 있는 사람'으로 통할 거예요.",
+                growth: "너무 완벽하게 해내려다 보면 스스로 지칠 수 있어요. 가끔은 어깨에 힘을 빼고 여유를 가져도 괜찮아요.",
+                tips: [
+                    "혼자 해결하기 힘들 땐 망설이지 말고 주변에 도움 요청하기",
+                    "조금 늦거나 실수할 것 같으면 미리 연락해서 상황 알리기",
+                    "실수했을 때 자책하기보다 '그럴 수 있지' 하고 쿨하게 털어내기"
+                ],
+                cheer: "당신의 성실함과 책임감은 앞으로 사회생활에서 누구도 무시 못 할 엄청난 무기가 될 거예요. 응원합니다!"
+            },
+            C: {
+                title: "분위기 메이커형",
+                subtitle: "주변을 밝게 만드는 인간 비타민 🍋",
+                good: "어디서든 긍정적이고 밝은 에너지를 뿜어내요. 사람들을 기분 좋게 만들고 어색한 분위기도 사르르 녹이는 재주가 있네요.",
+                growth: "나의 밝은 텐션이 가끔 다른 사람에겐 빠를 수 있어요. 주변의 표정과 분위기를 한 번 더 살피면 완벽한 센스쟁이가 될 거예요.",
+                tips: [
+                    "장난치기 전에 상대방이 받아들일 수 있는 상황인지 표정 살피기",
+                    "내가 말하는 것만큼 다른 사람의 이야기도 끝까지 귀 기울여 들어주기",
+                    "공공장소나 조용한 곳에서는 목소리 볼륨 살짝 줄이는 센스 발휘하기"
+                ],
+                cheer: "당신의 밝은 웃음과 에너지가 누군가의 지루한 하루를 특별하게 만들어주고 있을지도 몰라요!"
+            },
+            D: {
+                title: "리듬 따라 흐르는형",
+                subtitle: "물 흐르듯 유연하게 대처하는 평화주의자 🌊",
+                good: "웬만한 일에는 크게 스트레스받지 않고, 상황에 맞춰 유연하게 대처하는 능력이 뛰어나요. 여유로운 마음가짐이 큰 장점이에요.",
+                growth: "가끔 '나중에 하지 뭐' 하는 귀찮음을 조금만 이겨내고 나만의 작은 '규칙'들을 만들어가면 훨씬 더 단단해질 거예요.",
+                tips: [
+                    "정말 미루고 싶은 일이 생기면 눈 딱 감고 '5분만' 먼저 시작해보기",
+                    "중요한 약속에는 딱 5분만 일찍 도착하려고 노력해보기",
+                    "메시지나 질문을 받았을 때 미루지 않고 일단 짧게라도 대답하기"
+                ],
+                cheer: "당신 특유의 여유로움이 주변 사람들의 긴장까지 풀어주는 긍정적인 힘이 되고 있어요. 조금의 규칙만 더하면 천하무적!"
+            },
+            E: {
+                title: "솔직 담백형",
+                subtitle: "겉과 속이 똑같은 시원시원한 매력 🧊",
+                good: "꾸밈없이 솔직해서 내숭이 없고 뒤끝이 없어요. 당신의 투명함 덕분에 인간관계가 깔끔하고 의사소통이 명확해요.",
+                growth: "솔직함은 최고의 무기지만, 가끔 너무 직설적이면 오해가 생길 수 있어요. 부드러운 '말투'라는 양념을 톡톡 뿌려보세요.",
+                tips: [
+                    "거절이나 부탁을 할 때는 '미안하지만~', '고맙지만~' 같은 쿠션어 사용하기",
+                    "기분이 상했을 때는 바로 쏘아붙이기보다 3초만 멈췄다가 말하기",
+                    "상대방의 입장에서 내 말이 어떻게 들릴지 한 번 더 생각하고 표현 다듬기"
+                ],
+                cheer: "거짓 없는 당신의 솔직함은 결국 사람들의 '찐' 신뢰를 얻게 될 거예요. 부드러움 한 스푼만 잊지 마세요!"
+            },
+            F: {
+                title: "호기심 센스형",
+                subtitle: "분위기 파악 1초 컷! 센스 넘치는 레이더 📡",
+                good: "눈치가 빠르고 상황 파악 능력이 뛰어나서 남들이 필요한 걸 센스 있게 잘 캐치해요. 어디서든 금방 적응하는 스마트함이 돋보여요.",
+                growth: "속으로 생각하고 파악한 것들을 실제 행동으로 쓱 옮겨보세요. 머리로 아는 배려를 몸으로 실천할 때 진짜 멋져진답니다.",
+                tips: [
+                    "문 열고 나갈 때 뒷사람이 오면 살짝 문 잡아주기 시전하기",
+                    "단톡방에서 아무도 대답 안 하는 어색한 순간에 용기 내어 먼저 리액션 하기",
+                    "대중교통이나 공공장소에서 도움이 필요한 사람에게 먼저 양보해보기"
+                ],
+                cheer: "어딜 가나 사랑받고 인정받을 준비가 되어있는 당신의 센스를 칭찬해요. 그 센스를 멋진 행동으로 보여주세요!"
+            }
+        };
+
+        const App = () => {
+            const [step, setStep] = useState(0); // 0: 시작, 1~12: 질문, 13: 결과
+            const [scores, setScores] = useState({ A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 });
+            const [finalType, setFinalType] = useState(null);
+
+            const handleStart = () => {
+                setStep(1);
+            };
+
+            const handleAnswer = (type) => {
+                const newScores = { ...scores, [type]: scores[type] + 1 };
+                setScores(newScores);
+
+                if (step < questions.length) {
+                    setStep(step + 1);
+                } else {
+                    calculateResult(newScores);
+                }
+            };
+
+            const calculateResult = (finalScores) => {
+                let maxScore = -1;
+                let maxType = 'A';
+                
+                // 최고 점수를 받은 타입 찾기 (동점일 경우 임의로 첫 번째 발견된 타입)
+                for (const [type, score] of Object.entries(finalScores)) {
+                    if (score > maxScore) {
+                        maxScore = score;
+                        maxType = type;
+                    }
+                }
+                
+                setFinalType(maxType);
+                setStep(13); // 결과 화면으로 이동
+            };
+
+            const handleRetry = () => {
+                setScores({ A: 0, B: 0, C: 0, D: 0, E: 0, F: 0 });
+                setFinalType(null);
+                setStep(0);
+            };
+
+            // 화면 전환 애니메이션을 위한 컴포넌트 마운트 처리
+            useEffect(() => {
+                window.scrollTo(0, 0);
+            }, [step]);
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden min-h-[500px] flex flex-col">
+                        
+                        {/* 시작 화면 */}
+                        {step === 0 && (
+                            <div className="p-8 flex flex-col items-center justify-center flex-grow text-center fade-in">
+                                <div className="text-4xl mb-4">✨</div>
+                                <h1 className="text-2xl font-bold text-gray-800 mb-2 leading-tight">
+                                    나의 일상 센스 &<br/>태도 스타일 테스트
+                                </h1>
+                                <p className="text-gray-500 mb-8 text-sm">
+                                    나는 평소에 어떤 습관과 태도를 가진 사람일까?<br/>
+                                    나의 생활 스타일을 가볍게 알아봐요!
+                                </p>
+                                
+                                <div className="bg-blue-50 text-blue-800 p-4 rounded-xl text-xs text-left mb-8 space-y-2 w-full">
+                                    <p>💡 <b>알아두세요!</b></p>
+                                    <p>이 테스트는 재미와 자기이해를 위한 참고용 콘텐츠입니다.</p>
+                                    <p>실제 성격이나 인성을 평가하는 도구가 아니니, 가벼운 마음으로 즐겨주세요!</p>
+                                </div>
+
+                                <button 
+                                    onClick={handleStart}
+                                    className="w-full bg-teal-500 hover:bg-teal-600 text-white font-bold py-4 rounded-xl transition-colors text-lg"
+                                >
+                                    테스트 시작하기
+                                </button>
+                            </div>
+                        )}
+
+                        {/* 질문 화면 */}
+                        {step > 0 && step <= questions.length && (
+                            <div className="flex flex-col flex-grow fade-in p-6">
+                                <div className="mb-6">
+                                    <div className="flex justify-between text-xs text-gray-500 mb-2 font-bold">
+                                        <span>진행률</span>
+                                        <span>{step} / {questions.length}</span>
+                                    </div>
+                                    <div className="w-full bg-gray-200 rounded-full h-2">
+                                        <div 
+                                            className="bg-teal-500 h-2 rounded-full transition-all duration-300 ease-out"
+                                            style={{ width: `${(step / questions.length) * 100}%` }}
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <div className="flex-grow flex flex-col justify-center mb-8">
+                                    <h2 className="text-xl font-bold text-gray-800 leading-snug break-keep">
+                                        <span className="text-teal-500 mr-2">Q{step}.</span>
+                                        {questions[step - 1].text}
+                                    </h2>
+                                </div>
+
+                                <div className="flex flex-col gap-3">
+                                    {questions[step - 1].options.map((option, index) => (
+                                        <button
+                                            key={index}
+                                            onClick={() => handleAnswer(option.type)}
+                                            className="w-full text-left bg-gray-50 hover:bg-teal-50 border border-gray-100 hover:border-teal-200 text-gray-700 py-4 px-5 rounded-xl transition-all duration-200 text-[15px] leading-relaxed break-keep shadow-sm"
+                                        >
+                                            {option.text}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 결과 화면 */}
+                        {step === 13 && finalType && (
+                            <div className="flex flex-col flex-grow fade-in p-6 bg-slate-50">
+                                <div className="text-center mb-8 pt-4">
+                                    <p className="text-sm font-bold text-teal-600 mb-1">나의 일상 센스 타입은?</p>
+                                    <h2 className="text-3xl font-black text-gray-900 mb-2">{results[finalType].title}</h2>
+                                    <p className="text-gray-600 text-sm font-medium">{results[finalType].subtitle}</p>
+                                </div>
+
+                                <div className="space-y-4 mb-8">
+                                    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                                        <h3 className="flex items-center text-md font-bold text-gray-800 mb-2">
+                                            <span className="text-xl mr-2">👍</span> 내 안의 좋은 점
+                                        </h3>
+                                        <p className="text-gray-600 text-sm leading-relaxed break-keep">
+                                            {results[finalType].good}
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                                        <h3 className="flex items-center text-md font-bold text-gray-800 mb-2">
+                                            <span className="text-xl mr-2">🌱</span> 더 멋있어지는 포인트
+                                        </h3>
+                                        <p className="text-gray-600 text-sm leading-relaxed break-keep">
+                                            {results[finalType].growth}
+                                        </p>
+                                    </div>
+
+                                    <div className="bg-teal-50 p-5 rounded-xl border border-teal-100">
+                                        <h3 className="flex items-center text-md font-bold text-teal-800 mb-3">
+                                            <span className="text-xl mr-2">💡</span> 현실 실천 팁 3가지
+                                        </h3>
+                                        <ul className="text-sm text-teal-900 space-y-2">
+                                            {results[finalType].tips.map((tip, idx) => (
+                                                <li key={idx} className="flex items-start">
+                                                    <span className="mr-2 mt-0.5">•</span>
+                                                    <span className="break-keep">{tip}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                    
+                                    <div className="text-center p-4 bg-yellow-50 rounded-xl text-yellow-800 text-sm font-bold break-keep">
+                                        " {results[finalType].cheer} "
+                                    </div>
+                                </div>
+
+                                <button 
+                                    onClick={handleRetry}
+                                    className="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-4 rounded-xl transition-colors text-lg shadow-md mt-auto"
+                                >
+                                    테스트 다시하기
+                                </button>
+                                
+                                <p className="text-center text-xs text-gray-400 mt-6">
+                                    본 테스트는 재미를 위한 참고용 콘텐츠입니다.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
